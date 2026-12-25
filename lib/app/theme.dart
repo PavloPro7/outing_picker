@@ -1,14 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A warm orange: the colour of a street lamp on the way out.
-const seedColor = Color(0xFFE8590C);
+/// Blood orange, the brand colour.
+const brandColor = Color(0xFFF44336);
+
+/// The same hue, one step deeper, for the light theme. White text on
+/// [brandColor], and [brandColor] as text on a light card, are too faint
+/// to read well (under 4.5:1).
+const brandColorDeep = Color(0xFFCC2A20);
+
+/// The text on a [brandColor] button in the dark theme.
+const _onBrandDark = Color(0xFF410002);
 
 ThemeData buildTheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final primary = dark ? brandColor : brandColorDeep;
   final scheme = ColorScheme.fromSeed(
-    seedColor: seedColor,
+    seedColor: brandColor,
     brightness: brightness,
-    // Keeps the buttons a clear orange instead of a muted brown.
+    // Keeps the supporting colours warm and clear instead of a muted brown.
     dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
+    // The seed alone gives a dark red in the light theme and a pale pink in
+    // the dark one, so the main colour is set by hand.
+    primary: primary,
+    onPrimary: dark ? _onBrandDark : Colors.white,
+    surfaceTint: primary,
   );
   final base = ThemeData(colorScheme: scheme);
   final text = base.textTheme;

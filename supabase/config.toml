@@ -1,0 +1,8 @@
+# Supabase project settings. The Supabase CLI and the GitHub integration
+# (Supabase dashboard > Project Settings > Integrations) read this folder.
+#
+# This repository is public. Never put a password, key or token in this
+# folder. Secrets for server functions are set in the Supabase dashboard.
+
+# The name used for local development. It is not the id of the hosted project.
+project_id = "outing_picker"

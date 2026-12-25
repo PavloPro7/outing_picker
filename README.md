@@ -127,6 +127,20 @@ tool/         screenshots.dart
   back, and a walk through all screens on a 320 by 640 phone with 30% larger
   text in both languages. Layout overflows fail that test.
 
+### Backend (prepared, not used yet)
+
+The backend will be a Supabase project. Its files live in `supabase/`:
+`config.toml` now, and from Stage 2 on `migrations/` (database changes) and
+`functions/` (server functions).
+
+Once the Supabase project is linked to this repository (Supabase dashboard,
+Project Settings, Integrations, with "Deploy to production" on), a push to
+`main` applies every new file in `supabase/migrations` to the live database
+and deploys the functions named in `config.toml`. So the database is changed
+by adding a migration file here and pushing it, not by hand in the dashboard.
+
+This repository is public: no password, key or token belongs in `supabase/`.
+
 ### Events
 
 `quiz_started`, `quiz_skipped` (with the question number), `quiz_completed`,
