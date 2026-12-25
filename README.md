@@ -26,6 +26,22 @@ flutter test
 flutter test tool/screenshots.dart   # redraws the pictures in docs/
 ```
 
+### Release build for Google Play
+
+Release builds are signed with an upload key that is not in git. Put a file
+`android/key.properties` next to `android/build.gradle.kts`:
+
+```
+storePassword=<password of the keystore>
+keyPassword=<password of the key>
+keyAlias=upload
+storeFile=C:/path/to/upload-keystore.jks
+```
+
+Then run `flutter build appbundle`. The bundle is written to
+`build/app/outputs/bundle/release/app-release.aab`. Without that file the
+release build is signed with the debug key, which Google Play rejects.
+
 ## What works
 
 - **Welcome and quiz.** Eight questions, each can be skipped. Deal-breakers
