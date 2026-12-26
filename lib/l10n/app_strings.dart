@@ -7,6 +7,7 @@
 /// ids live in maps; test/strings_test.dart checks those in every language.
 library;
 
+import '../domain/account.dart';
 import '../domain/outing.dart';
 import '../domain/services.dart';
 import 'app_strings_de.dart';
@@ -234,11 +235,24 @@ abstract class AppStrings {
   String get settingsTitle;
   String get settingsLanguage;
   String get languageSystem;
+  String get settingsAccount;
+  String get accountGuestBody;
+  String continueWith(SignInProvider provider);
+  String accountSignedIn(SignInProvider provider, String? email);
+  String get accountSignedInBody;
+  String get signOut;
+  String get signInKept;
+  String get signInLoaded;
+  String get signInFailed;
+  String get signedOutDone;
+  String get signOutFailed;
   String get settingsPrivacy;
   String get privacyBodyDemo;
+  String get privacyBodyBackend;
   String get settingsDelete;
   String get deleteConfirmTitle;
   String get deleteConfirmBody;
+  String get deleteConfirmBodyAccount;
   String get deleteConfirm;
   String get deleteDone;
   String get deleteFailed;

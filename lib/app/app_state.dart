@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/account.dart';
 import '../domain/learning.dart';
 import '../domain/outing.dart';
 import '../domain/profile.dart';
@@ -10,10 +12,32 @@ import 'app_services.dart';
 
 enum LoadPhase { loading, ready, failed }
 
+/// How a sign-in ended, for the message on screen.
+enum SignInOutcome {
+  /// Signed in. The profile on this phone is now the account's profile.
+  kept,
+
+  /// Signed in to an account that already had a profile. That one is shown.
+  loaded,
+
+  /// Signed in, but the account's profile could not be read. The start
+  /// screen offers to try again.
+  loadFailed,
+
+  /// The user closed the sign-in sheet.
+  cancelled,
+
+  failed,
+}
+
 /// The state every screen shares: the profile, the chosen outings and the
 /// language. It talks to the outside only through [AppServices].
 class AppState extends ChangeNotifier {
-  AppState(this.services);
+  AppState(this.services) {
+    _accountChanges = services.accounts?.changes.listen(
+      (_) => notifyListeners(),
+    );
+  }
 
   final AppServices services;
 
@@ -21,6 +45,7 @@ class AppState extends ChangeNotifier {
   Profile _profile = const Profile();
   List<Outing> _outings = const [];
   OutingRequest? _lastRequest;
+  StreamSubscription<void>? _accountChanges;
 
   /// The language the user chose, or null to follow the device.
   final ValueNotifier<Locale?> localeChoice = ValueNotifier(null);
@@ -35,6 +60,14 @@ class AppState extends ChangeNotifier {
   OutingRequest? get lastRequest => _lastRequest;
 
   DateTime get now => services.clock.now();
+
+  /// Who is signed in. A guest when nobody is, and in a build without
+  /// sign-in.
+  Account get account => services.accounts?.account ?? Account.guest;
+
+  /// The sign-in buttons to offer on this phone.
+  Set<SignInProvider> get signInProviders =>
+      services.accounts?.providers ?? const {};
 
   Future<void> load() async {
     _phase = LoadPhase.loading;
@@ -69,6 +102,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _accountChanges?.cancel();
     localeChoice.dispose();
     super.dispose();
   }
@@ -172,12 +206,79 @@ class AppState extends ChangeNotifier {
     return saveProfile(learnFromReport(_profile, outing, report, now));
   }
 
-  /// Deletes the profile and every outing. False when storage failed.
+  /// Signs in with Google or Apple. The profile on this phone stays, unless
+  /// the sign-in already has an account with a profile of its own.
+  Future<SignInOutcome> signIn(SignInProvider provider) async {
+    final accounts = services.accounts;
+    if (accounts == null) return SignInOutcome.failed;
+    final onThisPhone = _profile;
+    final SignInResult result;
+    try {
+      result = await accounts.signIn(provider);
+    } on SignInCancelled {
+      return SignInOutcome.cancelled;
+    } on AccountException {
+      return SignInOutcome.failed;
+    }
+    var outcome = SignInOutcome.kept;
+    if (result == SignInResult.switched) {
+      // The app talks to another account now: show what is stored there.
+      await load();
+      if (_phase == LoadPhase.failed) {
+        outcome = SignInOutcome.loadFailed;
+      } else if (!_profile.isEmpty) {
+        outcome = SignInOutcome.loaded;
+      } else if (!onThisPhone.isEmpty) {
+        // A new account: the profile made as a guest moves in.
+        _profile = onThisPhone;
+        try {
+          await services.profiles.save(onThisPhone);
+        } on StorageException {
+          // It stays on screen and is saved with the next change.
+        }
+      }
+    }
+    services.analytics.log(Events.signedIn, {
+      'provider': provider.name,
+      'result': outcome.name,
+    });
+    notifyListeners();
+    return outcome;
+  }
+
+  /// Signs out. The profile stays in the account and leaves this phone.
+  /// False when it did not work.
+  Future<bool> signOut() async {
+    final accounts = services.accounts;
+    if (accounts == null) return false;
+    try {
+      await accounts.signOut();
+    } on AccountException {
+      return false;
+    }
+    try {
+      await services.outings.clear();
+    } on StorageException {
+      // The list below is emptied either way.
+    }
+    _profile = const Profile();
+    _outings = const [];
+    _lastRequest = null;
+    services.analytics.log(Events.signedOut);
+    notifyListeners();
+    return true;
+  }
+
+  /// Deletes the profile, every outing and the account, for a guest too.
+  /// False when it did not work.
   Future<bool> deleteEverything() async {
     try {
       await services.profiles.clear();
       await services.outings.clear();
+      await services.accounts?.deleteAccount();
     } on StorageException {
+      return false;
+    } on AccountException {
       return false;
     }
     _profile = const Profile();

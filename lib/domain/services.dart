@@ -152,4 +152,6 @@ abstract final class Events {
   static const checkinAnswered = 'checkin_answered';
   static const outingWent = 'outing_went';
   static const dataDeleted = 'data_deleted';
+  static const signedIn = 'signed_in';
+  static const signedOut = 'signed_out';
 }

@@ -4,8 +4,10 @@ Three personal picks for a day out, inside your budget: a short quiz, three
 plans with real places, a reason and a price range, a wheel for when you
 can't decide, and a question the day after.
 
-This is **Stage 1**: the whole flow, in English and German, running on
-**demo data**. There is no AI model, no backend and no live place data yet.
+This is **Stage 1**, the whole flow in English and German on **demo data**,
+plus the start of Stage 2: with a backend configured, the profile is saved in
+Supabase and people can sign in with Google or Apple. There is no AI model
+and no live place data yet.
 
 ![All screens](docs/overview-en.png)
 
@@ -13,12 +15,16 @@ German: `docs/overview-de.png`. Dark theme: `docs/overview-dark.png`.
 
 ## Run it
 
+Copy `.env.example` to `.env` once, then:
+
 ```
 flutter pub get
 flutter run
 ```
 
-Made with Flutter 3.47.2 (Dart 3.13). It needs no keys and no accounts.
+Made with Flutter 3.47.2 (Dart 3.13). With the empty `.env` from the example
+the app needs no keys and no accounts and keeps everything in memory. See
+"Backend and sign-in" below for the real values.
 
 ```
 flutter analyze
@@ -79,7 +85,9 @@ late for that day, nothing left), error with retry.
   real: the budget cap on the upper estimate, the season, opening hours,
   the time of day, deal-breakers and the ranking by the quiz answers. Other
   cities get an honest "the demo doesn't know this city".
-- **Storage.** In memory. Closing the app erases the profile and the plans.
+- **Storage.** Without a backend in `.env`: in memory, so closing the app
+  erases the profile and the plans. With a backend: the profile is saved in
+  Supabase; the plans are still in memory.
 - **Weather.** Typical values for the month, typed in by hand. Not a
   forecast, and the app says so.
 - **Events.** Counted on the phone only. Settings shows the log.
@@ -127,17 +135,39 @@ tool/         screenshots.dart
   back, and a walk through all screens on a 320 by 640 phone with 30% larger
   text in both languages. Layout overflows fail that test.
 
-### Backend (prepared, not used yet)
+### Backend and sign-in
 
-The backend will be a Supabase project. Its files live in `supabase/`:
-`config.toml` now, and from Stage 2 on `migrations/` (database changes) and
-`functions/` (server functions).
+The backend is a Supabase project. `.env` (not in Git, see `.env.example`)
+holds its URL and publishable key and the two public Google client IDs. They
+ship inside the app, so no secret belongs there.
 
-Once the Supabase project is linked to this repository (Supabase dashboard,
-Project Settings, Integrations, with "Deploy to production" on), a push to
+- **Guests first.** The first save starts a nameless guest account, so the
+  profile is stored without any sign-up. "Continue with Google" (Android and
+  iPhone) or "Continue with Apple" (iPhone) in Settings attaches that sign-in
+  to the same account. If the sign-in already has an account, the app
+  switches to it and shows the profile stored there.
+- **Database.** `supabase/migrations` creates four private tables and three
+  functions: `load_profile`, `save_profile`, `delete_my_data`. The tables are
+  closed to the Data API; the functions work only on the caller's own rows.
+- **Deleting.** "Delete my data" removes the profile and then the account,
+  through the `delete-account` function in `supabase/functions`.
+- **Code.** `lib/domain/account.dart` is the seam. The rules live in
+  `lib/data/account`, free of any backend package; `lib/data/supabase` holds
+  the thin wrappers around Supabase, Google and Apple.
+
+The Supabase project is linked to this repository (Supabase dashboard,
+Project Settings, Integrations, with "Deploy to production" on). A push to
 `main` applies every new file in `supabase/migrations` to the live database
-and deploys the functions named in `config.toml`. So the database is changed
-by adding a migration file here and pushing it, not by hand in the dashboard.
+and deploys the functions named in `supabase/config.toml`. So the database is
+changed by adding a migration file here and pushing it, not by hand in the
+dashboard.
+
+Set once in the Supabase dashboard (Authentication, Sign In / Providers):
+anonymous sign-ins and manual linking on, Google with the Web and iOS client
+IDs, Apple with the bundle ID `app.outingpicker`.
+
+For an iOS build, copy `ios/Flutter/Auth.xcconfig.example` to
+`Auth.xcconfig` and put the turned-around Google iOS client ID in it.
 
 This repository is public: no password, key or token belongs in `supabase/`.
 
@@ -159,6 +189,19 @@ when the outing did not happen), `outing_went`, `data_deleted`.
   `OutingRepository` on what may be stored. Venue links are logged with
   `link_opened` today because they are typed in by hand; provider source
   links must not be.
+- **Open after adding sign-in:**
+  - The privacy policy, Google Play's Data safety form and Apple's App
+    Privacy answers must say that the profile is stored on a server, before
+    a version with a backend ships.
+  - The Google button shows a plain icon. Google's rules for this button ask
+    for its own mark.
+  - Apple asks apps to revoke Sign in with Apple tokens when an account is
+    deleted. `delete-account` does not do that yet.
+  - Guest accounts are never cleaned up. Old ones should be deleted on a
+    schedule.
+  - Outings are not stored on the server yet.
+  - With a backend and no network, the app stops at "couldn't load" with a
+    retry button.
 - **Name and ids are placeholders.** The name is in `AndroidManifest.xml`
   (`android:label`), `Info.plist` (`CFBundleDisplayName`) and `appName` in
   both string classes. The id `app.outingpicker` is in
@@ -169,7 +212,7 @@ Left for later on purpose (from the review before the build):
 
 | Later | Stage |
 | --- | --- |
-| Age check and privacy note, backend storage | 2 |
+| Age check and privacy note, outings on the server | 2 |
 | Real pick engine and place data | 3 and 4 |
 | Local reminder for the check-in, a reply after "Not for me", learning that ages | 5 |
 | Invitation-style share text, a sample card on Welcome, a quiz shortcut, which card leads, a per-person budget line, the wording of "Choose" | 6, decided by the event log |

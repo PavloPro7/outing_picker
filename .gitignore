@@ -49,3 +49,11 @@ app.*.map.json
 
 # Single screenshots written by tool/screenshots.dart (the overviews stay)
 /docs/screens/
+
+# This build's public client configuration (copy .env.example to .env)
+.env
+.env.*
+!.env.example
+
+# The Google URL scheme of the iOS build (see ios/Flutter/Auth.xcconfig.example)
+/ios/Flutter/Auth.xcconfig

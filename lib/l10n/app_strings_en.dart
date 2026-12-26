@@ -1,3 +1,4 @@
+import '../domain/account.dart';
 import '../domain/outing.dart';
 import '../domain/services.dart';
 import 'app_strings.dart';
@@ -471,11 +472,55 @@ class AppStringsEn extends AppStrings {
   @override
   String get languageSystem => 'Same as the device';
   @override
+  String get settingsAccount => 'Account';
+  @override
+  String get accountGuestBody =>
+      'Sign in to keep your profile when you change or reset your phone. '
+      'The app works without it.';
+  @override
+  String continueWith(SignInProvider provider) => switch (provider) {
+    SignInProvider.google => 'Continue with Google',
+    SignInProvider.apple => 'Continue with Apple',
+  };
+  @override
+  String accountSignedIn(SignInProvider provider, String? email) {
+    final name = switch (provider) {
+      SignInProvider.google => 'Google',
+      SignInProvider.apple => 'Apple',
+    };
+    return email == null
+        ? 'Signed in with $name.'
+        : 'Signed in with $name as $email.';
+  }
+
+  @override
+  String get accountSignedInBody =>
+      'Your profile is saved in your account. Sign in on another phone to '
+      'get it back there.';
+  @override
+  String get signOut => 'Sign out';
+  @override
+  String get signInKept =>
+      'Signed in. Your profile is now saved in your account.';
+  @override
+  String get signInLoaded => 'Signed in. Your saved profile is back.';
+  @override
+  String get signInFailed => "Couldn't sign in. Try again.";
+  @override
+  String get signedOutDone => 'Signed out. Your profile stays in your account.';
+  @override
+  String get signOutFailed => "Couldn't sign out. Try again.";
+  @override
   String get settingsPrivacy => 'Privacy';
   @override
   String get privacyBodyDemo =>
       'This demo keeps everything on this phone, in memory. Closing the app '
       'erases it. Nothing is sent anywhere.';
+  @override
+  String get privacyBodyBackend =>
+      'Your profile is saved on our server in the EU, so it is still there '
+      'when you open the app again. Your outings stay on this phone and '
+      'are erased when you close the app.';
   @override
   String get settingsDelete => 'Delete my data';
   @override
@@ -483,6 +528,10 @@ class AppStringsEn extends AppStrings {
   @override
   String get deleteConfirmBody =>
       "Your profile and your outings will be gone. This can't be undone.";
+  @override
+  String get deleteConfirmBodyAccount =>
+      'Your profile, your outings and your account will be gone. This '
+      "can't be undone.";
   @override
   String get deleteConfirm => 'Delete';
   @override

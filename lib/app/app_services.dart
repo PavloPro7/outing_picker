@@ -1,3 +1,4 @@
+import '../domain/account.dart';
 import '../domain/services.dart';
 
 /// Everything the app talks to, assembled once in main.dart.
@@ -11,6 +12,7 @@ class AppServices {
     required this.analytics,
     required this.links,
     required this.clock,
+    this.accounts,
     this.isDemo = false,
     this.stepPause = const Duration(milliseconds: 500),
   });
@@ -23,6 +25,10 @@ class AppServices {
   final Analytics analytics;
   final LinkOpener links;
   final Clock clock;
+
+  /// Optional sign-in with Google or Apple. Null in a build without a
+  /// backend; the app then has no account section.
+  final AccountService? accounts;
 
   /// True while the demo engine and demo data are used. The UI then says so.
   final bool isDemo;

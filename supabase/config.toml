@@ -6,3 +6,8 @@
 
 # The name used for local development. It is not the id of the hosted project.
 project_id = "outing_picker"
+
+# Deletes the caller's account. The function checks the caller's token
+# itself before it deletes anything, so the gateway check is off.
+[functions.delete-account]
+verify_jwt = false

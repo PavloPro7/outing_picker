@@ -9,6 +9,7 @@ import 'package:outing_picker/data/demo/demo_place_source.dart';
 import 'package:outing_picker/data/demo/seasonal_weather_source.dart';
 import 'package:outing_picker/data/memory/in_memory_analytics.dart';
 import 'package:outing_picker/data/memory/in_memory_repositories.dart';
+import 'package:outing_picker/domain/account.dart';
 import 'package:outing_picker/domain/outing.dart';
 import 'package:outing_picker/domain/profile.dart';
 import 'package:outing_picker/domain/quiz.dart';
@@ -53,6 +54,73 @@ class FakePickService implements PickService {
       PicksEmptyReason.nothingLeft,
       languageCode: 'en',
     );
+  }
+}
+
+/// Test-only sign-in: no sheet and no network. A test sets what the next
+/// sign-in does.
+class FakeAccountService implements AccountService {
+  FakeAccountService({
+    this.providers = const {SignInProvider.google},
+    this._account = Account.guest,
+  });
+
+  final _changes = StreamController<void>.broadcast(sync: true);
+  Account _account;
+
+  @override
+  Set<SignInProvider> providers;
+
+  /// What a sign-in that works returns.
+  SignInResult nextResult = SignInResult.kept;
+
+  /// Thrown once by the next sign-in: [SignInCancelled] or
+  /// [AccountException].
+  Exception? nextError;
+
+  /// The address the fake provider passes on.
+  String? email = 'pavlo@example.com';
+
+  /// Runs when a sign-in switches to another account, so a test can put
+  /// that account's profile into storage first.
+  Future<void> Function()? onSwitch;
+
+  bool failSignOut = false;
+  bool failDelete = false;
+  int deletions = 0;
+
+  @override
+  Account get account => _account;
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  Future<SignInResult> signIn(SignInProvider provider) async {
+    final error = nextError;
+    if (error != null) {
+      nextError = null;
+      throw error;
+    }
+    if (nextResult == SignInResult.switched) await onSwitch?.call();
+    _account = Account(provider: provider, email: email);
+    _changes.add(null);
+    return nextResult;
+  }
+
+  @override
+  Future<void> signOut() async {
+    if (failSignOut) throw const AccountException('fake outage');
+    _account = Account.guest;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    if (failDelete) throw const AccountException('fake outage');
+    deletions++;
+    _account = Account.guest;
+    _changes.add(null);
   }
 }
 
@@ -147,6 +215,7 @@ class TestServices {
     ProfileRepository? profiles,
     Profile? profile,
     DateTime? now,
+    this.accounts,
   }) : clock = ManualClock(now) {
     analytics = InMemoryAnalytics(clock);
     this.profiles =
@@ -159,6 +228,7 @@ class TestServices {
       weather: const SeasonalWeatherSource(),
       analytics: analytics,
       links: links,
+      accounts: accounts,
       clock: clock,
       isDemo: true,
       stepPause: Duration.zero,
@@ -166,6 +236,9 @@ class TestServices {
   }
 
   final ManualClock clock;
+
+  /// Null for the app without sign-in.
+  final FakeAccountService? accounts;
   final outings = InMemoryOutingRepository();
   final links = FakeLinkOpener();
   late final InMemoryAnalytics analytics;

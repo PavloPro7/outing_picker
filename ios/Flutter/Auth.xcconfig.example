@@ -1,0 +1,4 @@
+// Copy this file to Auth.xcconfig (not in Git) for an iOS build.
+// The value is the Google iOS client ID turned around: for the client ID
+// 1234-abc.apps.googleusercontent.com it is com.googleusercontent.apps.1234-abc
+GOOGLE_REVERSED_CLIENT_ID=com.googleusercontent.apps.your-ios-client-id-prefix

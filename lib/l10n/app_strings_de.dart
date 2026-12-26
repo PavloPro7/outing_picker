@@ -1,3 +1,4 @@
+import '../domain/account.dart';
 import '../domain/outing.dart';
 import '../domain/services.dart';
 import 'app_strings.dart';
@@ -473,11 +474,57 @@ class AppStringsDe extends AppStrings {
   @override
   String get languageSystem => 'Wie das Gerät';
   @override
+  String get settingsAccount => 'Konto';
+  @override
+  String get accountGuestBody =>
+      'Melde dich an, damit dein Profil bleibt, wenn du dein Handy wechselst '
+      'oder zurücksetzt. Die App funktioniert auch ohne Anmeldung.';
+  @override
+  String continueWith(SignInProvider provider) => switch (provider) {
+    SignInProvider.google => 'Weiter mit Google',
+    SignInProvider.apple => 'Weiter mit Apple',
+  };
+  @override
+  String accountSignedIn(SignInProvider provider, String? email) {
+    final name = switch (provider) {
+      SignInProvider.google => 'Google',
+      SignInProvider.apple => 'Apple',
+    };
+    return email == null
+        ? 'Angemeldet mit $name.'
+        : 'Angemeldet mit $name als $email.';
+  }
+
+  @override
+  String get accountSignedInBody =>
+      'Dein Profil ist in deinem Konto gespeichert. Melde dich auf einem '
+      'anderen Handy an, dann hast du es auch dort.';
+  @override
+  String get signOut => 'Abmelden';
+  @override
+  String get signInKept =>
+      'Angemeldet. Dein Profil ist jetzt in deinem Konto gespeichert.';
+  @override
+  String get signInLoaded =>
+      'Angemeldet. Dein gespeichertes Profil ist wieder da.';
+  @override
+  String get signInFailed => 'Anmelden fehlgeschlagen. Versuch es noch einmal.';
+  @override
+  String get signedOutDone => 'Abgemeldet. Dein Profil bleibt in deinem Konto.';
+  @override
+  String get signOutFailed =>
+      'Abmelden fehlgeschlagen. Versuch es noch einmal.';
+  @override
   String get settingsPrivacy => 'Datenschutz';
   @override
   String get privacyBodyDemo =>
       'Diese Demo behält alles auf diesem Handy, im Arbeitsspeicher. Beim '
       'Schließen der App ist es weg. Nichts wird gesendet.';
+  @override
+  String get privacyBodyBackend =>
+      'Dein Profil wird auf unserem Server in der EU gespeichert, damit es '
+      'beim nächsten Öffnen der App noch da ist. Deine Ausflüge bleiben auf '
+      'diesem Handy und sind weg, sobald du die App schließt.';
   @override
   String get settingsDelete => 'Meine Daten löschen';
   @override
@@ -486,6 +533,10 @@ class AppStringsDe extends AppStrings {
   String get deleteConfirmBody =>
       'Dein Profil und deine Ausflüge sind dann weg. Das lässt sich nicht '
       'rückgängig machen.';
+  @override
+  String get deleteConfirmBodyAccount =>
+      'Dein Profil, deine Ausflüge und dein Konto sind dann weg. Das lässt '
+      'sich nicht rückgängig machen.';
   @override
   String get deleteConfirm => 'Löschen';
   @override

@@ -4,6 +4,7 @@ import '../../app/app_scope.dart';
 import '../../domain/services.dart';
 import '../../l10n/l10n.dart';
 import '../common/widgets.dart';
+import 'account_section.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -15,11 +16,14 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _delete() async {
     final s = context.s;
+    final signedIn = AppScope.read(context).account.isSignedIn;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
         title: Text(s.deleteConfirmTitle),
-        content: Text(s.deleteConfirmBody),
+        content: Text(
+          signedIn ? s.deleteConfirmBodyAccount : s.deleteConfirmBody,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(false),
@@ -81,9 +85,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
 
+          const AccountSection(),
+
           SectionLabel(s.settingsPrivacy),
           Text(
-            services.isDemo ? s.privacyBodyDemo : '',
+            services.accounts != null
+                ? s.privacyBodyBackend
+                : (services.isDemo ? s.privacyBodyDemo : ''),
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 8),
