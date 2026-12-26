@@ -193,8 +193,6 @@ when the outing did not happen), `outing_went`, `data_deleted`.
   - The privacy policy, Google Play's Data safety form and Apple's App
     Privacy answers must say that the profile is stored on a server, before
     a version with a backend ships.
-  - The Google button shows a plain icon. Google's rules for this button ask
-    for its own mark.
   - Apple asks apps to revoke Sign in with Apple tokens when an account is
     deleted. `delete-account` does not do that yet.
   - Guest accounts are never cleaned up. Old ones should be deleted on a

@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_scope.dart';
@@ -138,7 +139,13 @@ class _ProviderButton extends StatelessWidget {
         SignInProvider.google => OutlinedButton.icon(
           key: const ValueKey('sign-in-google'),
           style: OutlinedButton.styleFrom(minimumSize: const Size(64, 52)),
-          icon: const Icon(Icons.account_circle_outlined),
+          // Google's rules for this button ask for its own mark.
+          icon: SvgPicture.asset(
+            'assets/icons/google_logo.svg',
+            width: 20,
+            height: 20,
+            excludeFromSemantics: true,
+          ),
           label: label,
           onPressed: onPressed,
         ),

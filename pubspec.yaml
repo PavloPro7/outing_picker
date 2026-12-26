@@ -20,6 +20,7 @@ dependencies:
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.2.0
   crypto: ^3.0.7
+  flutter_svg: ^2.2.0
 
 dev_dependencies:
   flutter_test:
@@ -32,3 +33,5 @@ flutter:
   # Public client configuration, not in Git. Copy .env.example to .env.
   assets:
     - .env
+    # Google's mark for the "Continue with Google" button.
+    - assets/icons/google_logo.svg

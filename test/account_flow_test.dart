@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:outing_picker/app/app_state.dart';
@@ -313,6 +314,13 @@ void main() {
       expect(find.text('Account'), findsOneWidget);
       expect(find.textContaining('The app works without it.'), findsOneWidget);
       expect(find.text('Continue with Google'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: byKey('sign-in-google'),
+          matching: find.byType(SvgPicture),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Continue with Apple'), findsNothing);
       expect(find.textContaining('Nothing is sent anywhere.'), findsNothing);
       expect(find.textContaining('on our server in the EU'), findsOneWidget);
